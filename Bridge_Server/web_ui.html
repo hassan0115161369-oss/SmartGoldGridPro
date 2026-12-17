@@ -3,110 +3,227 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>SmartGoldGridPro — لوحة التحكم</title>
+<title>AI Trading Pro — مساعد التداول الذكي</title>
 <style>
   :root {
-    --bg: #0b1018;
-    --card: #141c28;
-    --border: #223044;
-    --text: #eef3f9;
-    --muted: #8ea0b8;
+    --bg: #070b14;
+    --card: #101829;
+    --card2: #152036;
+    --border: #1f2e4d;
+    --gold: #f5b932;
+    --blue: #38bdf8;
+    --electric: #2563eb;
     --green: #22c55e;
     --red: #ef4444;
-    --amber: #f59e0b;
-    --blue: #38bdf8;
+    --text: #f8fafc;
+    --muted: #94a3b8;
   }
   * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
-  body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
-  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-  .brand { font-size: 18px; font-weight: 800; color: var(--green); }
-  .badge { font-size: 12px; padding: 5px 10px; border-radius: 999px; background: #1e293b; color: var(--muted); border: 1px solid var(--border); }
-  .badge.online { color: var(--green); border-color: rgba(34,197,94,.4); background: rgba(34,197,94,.1); }
-  .badge.offline { color: var(--red); border-color: rgba(239,68,68,.4); background: rgba(239,68,68,.1); }
+  body { margin: 0; padding: 0 0 78px 0; background: var(--bg); color: var(--text); }
 
-  .power-wrap { text-align: center; margin: 18px 0 22px; }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 16px; background: linear-gradient(90deg, #0b1324, #121f3a);
+    border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10;
+  }
+  .brand { font-size: 17px; font-weight: 900; color: var(--gold); letter-spacing: .3px; }
+  .brand span { color: var(--blue); font-size: 12px; display: block; font-weight: 600; }
+  .badge { font-size: 11px; padding: 5px 10px; border-radius: 999px; font-weight: 700; border: 1px solid var(--border); }
+  .badge.online { color: var(--green); background: rgba(34,197,94,.12); border-color: rgba(34,197,94,.4); }
+  .badge.offline { color: var(--red); background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.4); }
+
+  .container { padding: 14px; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .hero-card {
+    background: linear-gradient(135deg, #121e38, #0c1426);
+    border: 1px solid rgba(245,185,50,.35); border-radius: 18px;
+    padding: 16px; margin-bottom: 14px; text-align: center;
+    box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  }
+  .hero-label { font-size: 12px; color: var(--muted); }
+  .hero-bal { font-size: 30px; font-weight: 900; color: var(--gold); margin: 4px 0; direction: ltr; }
+  .hero-sub { font-size: 12px; color: var(--blue); }
+
+  .power-wrap { text-align: center; margin: 16px 0; }
   .power-btn {
-    width: 138px; height: 138px; border-radius: 50%; border: 4px solid var(--green);
-    background: radial-gradient(circle at 50% 35%, #193829, #0e1a15);
-    color: #fff; font-size: 16px; font-weight: 800; cursor: pointer;
-    box-shadow: 0 0 28px rgba(34,197,94,.28); transition: .2s;
+    width: 132px; height: 132px; border-radius: 50%; border: 4px solid var(--green);
+    background: radial-gradient(circle at 50% 35%, #163a2b, #0b1615);
+    color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 0 26px rgba(34,197,94,.28); transition: .2s;
   }
-  .power-btn.paused {
-    border-color: var(--amber);
-    background: radial-gradient(circle at 50% 35%, #3a2b10, #1b150c);
-    box-shadow: 0 0 24px rgba(245,158,11,.25);
-  }
-  .power-btn.locked {
-    border-color: var(--red);
-    background: radial-gradient(circle at 50% 35%, #3f1515, #1c0d0d);
-    box-shadow: 0 0 24px rgba(239,68,68,.28);
-  }
-  .power-sub { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .power-btn.paused { border-color: var(--gold); background: radial-gradient(circle at 50% 35%, #3d2e0f, #18130a); box-shadow: 0 0 24px rgba(245,185,50,.28); }
+  .power-btn.locked { border-color: var(--red); background: radial-gradient(circle at 50% 35%, #421414, #1a0c0c); box-shadow: 0 0 24px rgba(239,68,68,.3); }
 
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
   .label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-  .val { font-size: 17px; font-weight: 800; direction: ltr; text-align: right; }
+  .val { font-size: 16px; font-weight: 800; direction: ltr; text-align: right; }
   .pos { color: var(--green); }
   .neg { color: var(--red); }
+  .gold { color: var(--gold); }
 
-  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-  .btn { padding: 13px; border: none; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; color: #fff; }
-  .btn-resume { background: #16a34a; }
-  .btn-pause { background: #d97706; }
-  .btn-danger { grid-column: span 2; background: #dc2626; }
-
-  .settings { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-top: 10px; }
-  .settings h3 { margin: 0 0 10px; font-size: 14px; color: var(--blue); }
-  input {
-    width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 10px;
-    border: 1px solid var(--border); background: #0d1420; color: #fff; font-size: 13px; direction: ltr;
+  .gauge-box {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 18px; text-align: center; margin-bottom: 12px;
   }
-  .btn-save { width: 100%; background: #2563eb; }
-  .toast { margin-top: 10px; font-size: 12px; text-align: center; color: var(--blue); min-height: 18px; }
+  .gauge-ring {
+    width: 124px; height: 124px; border-radius: 50%; margin: 0 auto 10px;
+    border: 8px solid var(--border); border-top-color: var(--gold); border-right-color: var(--green);
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+  }
+  .gauge-pct { font-size: 24px; font-weight: 900; color: var(--gold); }
+  .sig-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .sig-pill { padding: 10px 6px; border-radius: 10px; font-size: 12px; font-weight: 800; text-align: center; opacity: .45; border: 1px solid var(--border); }
+  .sig-pill.buy { background: rgba(34,197,94,.18); color: var(--green); }
+  .sig-pill.wait { background: rgba(245,185,50,.18); color: var(--gold); }
+  .sig-pill.sell { background: rgba(239,68,68,.18); color: var(--red); }
+  .sig-pill.on { opacity: 1; transform: scale(1.03); border-color: currentColor; }
+
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .btn { padding: 13px; border: none; border-radius: 12px; font-size: 13px; font-weight: 800; cursor: pointer; color: #fff; }
+  .btn-resume { background: linear-gradient(135deg, #16a34a, #15803d); }
+  .btn-pause { background: linear-gradient(135deg, #d97706, #b45309); }
+  .btn-danger { grid-column: span 2; background: linear-gradient(135deg, #dc2626, #991b1b); }
+  .btn-save { width: 100%; background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+
+  input {
+    width: 100%; padding: 11px; margin-bottom: 10px; border-radius: 10px;
+    border: 1px solid var(--border); background: #09101f; color: #fff; font-size: 13px; direction: ltr;
+  }
+  .warn-box {
+    background: rgba(245,185,50,.08); border: 1px solid rgba(245,185,50,.35);
+    border-radius: 12px; padding: 10px; font-size: 11px; color: var(--gold); margin-top: 10px; line-height: 1.6;
+  }
+  .toast { text-align: center; font-size: 12px; color: var(--blue); min-height: 18px; margin-top: 8px; }
+
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 66px;
+    background: #0b1222; border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr); z-index: 20;
+  }
+  .nav-item {
+    background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer;
+  }
+  .nav-item.active { color: var(--gold); }
+  .nav-ico { font-size: 18px; }
 </style>
 </head>
 <body>
-  <div class="header">
-    <div class="brand">SmartGoldGridPro</div>
+  <div class="topbar">
+    <div class="brand">AI Trading Pro <span>مساعد التداول الذكي • v4.0</span></div>
     <div id="connBadge" class="badge offline">غير متصل</div>
   </div>
 
-  <div class="power-wrap">
-    <button id="powerBtn" class="power-btn paused" onclick="togglePower()">
-      <div id="powerText">جارٍ الاتصال</div>
-    </button>
-    <div id="symbolLine" class="power-sub">الزوج: -- | الحساب: --</div>
+  <div class="container">
+    <!-- 1. الرئيسية -->
+    <div id="p-home" class="page active">
+      <div class="hero-card">
+        <div class="hero-label">إجمالي الحساب (Balance)</div>
+        <div id="vBal" class="hero-bal">$0.00</div>
+        <div id="symbolLine" class="hero-sub">الزوج: -- | الحساب: --</div>
+      </div>
+
+      <div class="power-wrap">
+        <button id="powerBtn" class="power-btn paused" onclick="togglePower()">
+          <div id="powerText">جارٍ الاتصال</div>
+        </button>
+      </div>
+
+      <div class="grid2">
+        <div class="card"><div class="label">الإيكويتي (Equity)</div><div id="vEq" class="val">$0.00</div></div>
+        <div class="card"><div class="label">أرباح اليوم</div><div id="vDay" class="val">$0.00</div></div>
+        <div class="card"><div class="label">العائم / التراجع</div><div id="vFloat" class="val">$0.00 (0%)</div></div>
+        <div class="card"><div class="label">الصفقات / اللوت</div><div id="vOrd" class="val">0 | 0.00</div></div>
+      </div>
+    </div>
+
+    <!-- 2. الإشارات والتحليل -->
+    <div id="p-signals" class="page">
+      <div class="gauge-box">
+        <div class="label">حالة المحرك الفني (EMA + RSI + ATR)</div>
+        <div class="gauge-ring">
+          <div id="sigState" class="gauge-pct">--</div>
+          <div class="label" style="margin:0">الحالة</div>
+        </div>
+        <div id="sigDetail" style="font-size:12px;color:var(--muted)">مسافة الشبكة: -- | السبريد: --</div>
+        <div class="sig-row">
+          <div id="pillBuy" class="sig-pill buy">شراء (BUY)</div>
+          <div id="pillWait" class="sig-pill wait on">انتظار (WAIT)</div>
+          <div id="pillSell" class="sig-pill sell">بيع (SELL)</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="label">ملخص الصفقات حسب الاتجاه</div>
+        <div id="dirSummary" class="val" style="text-align:right;font-size:14px">شراء: 0 | بيع: 0</div>
+      </div>
+    </div>
+
+    <!-- 3. إدارة الصفقات -->
+    <div id="p-trades" class="page">
+      <div class="grid2">
+        <div class="card"><div class="label">الصفقات المفتوحة</div><div id="tCount" class="val gold">0</div></div>
+        <div class="card"><div class="label">إجمالي اللوت</div><div id="tLots" class="val">0.00</div></div>
+        <div class="card"><div class="label">الربح/الخسارة العائمة</div><div id="tFloat" class="val">$0.00</div></div>
+        <div class="card"><div class="label">نسبة التراجع (DD)</div><div id="tDD" class="val">0.0%</div></div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-resume" onclick="sendCmd('resume')">▶ استئناف البوت</button>
+        <button class="btn btn-pause" onclick="sendCmd('pause')">⏸ إيقاف مؤقت</button>
+        <button class="btn btn-danger" onclick="confirmCloseAll()">🛑 إغلاق جميع الصفقات فوراً</button>
+      </div>
+      <div class="warn-box">تُدار الصفقات آلياً عبر إكسبرت SmartGoldGridPro على MT5 مع حماية التراجع والتصفية التبادلية.</div>
+    </div>
+
+    <!-- 4. الأخبار والتقويم -->
+    <div id="p-news" class="page">
+      <div class="card" style="margin-bottom:12px">
+        <div class="label">حالة فلتر الأخبار المدمج (USD)</div>
+        <div id="nStatus" class="val pos" style="text-align:right;font-size:16px">آمن — لا توجد أخبار قوية حالياً</div>
+      </div>
+      <div class="card">
+        <div class="label">تفاصيل الخبر المؤثر</div>
+        <div id="nName" style="font-size:13px;color:var(--muted);margin-top:6px">يقوم الإكسبرت بفحص التقويم الاقتصادي الأصلي في MT5 تلقائياً وإيقاف الدخول قبل الأخبار القوية بـ 45 دقيقة.</div>
+      </div>
+    </div>
+
+    <!-- 5. الإعدادات -->
+    <div id="p-settings" class="page">
+      <div class="card">
+        <h3 style="margin:0 0 10px;font-size:14px;color:var(--gold)">إعدادات اتصال جسر MT5 (PC / VPS)</h3>
+        <input id="inUrl" placeholder="http://192.168.1.10:8080">
+        <input id="inKey" type="password" placeholder="API Secret Key">
+        <button class="btn btn-save" onclick="saveSettings()">حفظ والاتصال الآن</button>
+        <div id="toast" class="toast"></div>
+      </div>
+      <div class="warn-box">
+        ⚠️ تنبيه المخاطر: التداول ينطوي على مخاطر ولا توجد خوارزمية تضمن الربح. ابدأ دائماً بحساب تجريبي (Demo)، ولا يُخزّن هذا التطبيق أي كلمات مرور لحساب التداول.
+      </div>
+    </div>
   </div>
 
-  <div class="grid">
-    <div class="card"><div class="label">الرصيد (Balance)</div><div id="vBal" class="val">$0.00</div></div>
-    <div class="card"><div class="label">الإيكويتي (Equity)</div><div id="vEq" class="val">$0.00</div></div>
-    <div class="card"><div class="label">ربح اليوم</div><div id="vDay" class="val">$0.00</div></div>
-    <div class="card"><div class="label">العائم / التراجع</div><div id="vFloat" class="val">$0.00 (0%)</div></div>
-    <div class="card"><div class="label">الصفقات / اللوت</div><div id="vOrd" class="val">0 | 0.00</div></div>
-    <div class="card"><div class="label">الشبكة / الأخبار</div><div id="vNews" class="val">--</div></div>
-  </div>
-
-  <div class="actions">
-    <button class="btn btn-resume" onclick="sendCmd('resume')">▶ استئناف</button>
-    <button class="btn btn-pause" onclick="sendCmd('pause')">⏸ إيقاف مؤقت</button>
-    <button class="btn btn-danger" onclick="confirmCloseAll()">🛑 إغلاق جميع الصفقات فوراً</button>
-  </div>
-
-  <div class="settings">
-    <h3>إعدادات الاتصال بجسر MT5 (VPS / PC)</h3>
-    <input id="inUrl" placeholder="http://YOUR_VPS_IP:8080">
-    <input id="inKey" type="password" placeholder="API Secret Key">
-    <button class="btn btn-save" onclick="saveSettings()">حفظ والاتصال الآن</button>
-    <div id="toast" class="toast"></div>
-  </div>
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="openTab('home', this)"><span class="nav-ico">🏠</span>الرئيسية</button>
+    <button class="nav-item" onclick="openTab('signals', this)"><span class="nav-ico">📊</span>الإشارات</button>
+    <button class="nav-item" onclick="openTab('trades', this)"><span class="nav-ico">💼</span>الصفقات</button>
+    <button class="nav-item" onclick="openTab('news', this)"><span class="nav-ico">📰</span>الأخبار</button>
+    <button class="nav-item" onclick="openTab('settings', this)"><span class="nav-ico">⚙️</span>الإعدادات</button>
+  </nav>
 
 <script>
   let currentState = "PAUSED";
   const defaultUrl = (location.protocol.startsWith("http")) ? location.origin : "http://192.168.1.10:8080";
   document.getElementById("inUrl").value = localStorage.getItem("sggp_url") || defaultUrl;
   document.getElementById("inKey").value = localStorage.getItem("sggp_key") || "CHANGE_ME_SECRET_123";
+
+  function openTab(id, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('p-' + id).classList.add('active');
+    el.classList.add('active');
+  }
 
   function showToast(msg) {
     document.getElementById("toast").textContent = msg;
@@ -116,7 +233,7 @@
   function saveSettings() {
     localStorage.setItem("sggp_url", document.getElementById("inUrl").value.trim().replace(/\/+$/, ""));
     localStorage.setItem("sggp_key", document.getElementById("inKey").value.trim());
-    showToast("تم حفظ الإعدادات — جارٍ التحديث...");
+    showToast("تم حفظ الإعدادات — جارٍ الاتصال...");
     fetchStatus();
   }
 
@@ -124,19 +241,14 @@
     const base = (localStorage.getItem("sggp_url") || defaultUrl).replace(/\/+$/, "");
     const key  = localStorage.getItem("sggp_key") || "CHANGE_ME_SECRET_123";
     const url  = base + path;
-
     if (window.NativeNet) {
       const raw = (method === "GET")
         ? window.NativeNet.httpGet(url, key)
         : window.NativeNet.httpPost(url, key, JSON.stringify(bodyObj || {}));
       return JSON.parse(raw);
     }
-
     const opts = { method, headers: { "X-API-Key": key } };
-    if (bodyObj) {
-      opts.headers["Content-Type"] = "application/json";
-      opts.body = JSON.stringify(bodyObj);
-    }
+    if (bodyObj) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(bodyObj); }
     const res = await fetch(url, opts);
     return await res.json();
   }
@@ -145,36 +257,19 @@
     try {
       const data = await apiRequest("GET", "/api/status");
       const badge = document.getElementById("connBadge");
-      if (!data || data.error) {
-        badge.textContent = "خطأ مصادقة / اتصال";
-        badge.className = "badge offline";
-        return;
-      }
-      if (!data.online) {
-        badge.textContent = "MT5 غير متصل";
-        badge.className = "badge offline";
-      } else {
-        badge.textContent = "متصل مباشر";
-        badge.className = "badge online";
-      }
+      if (!data || data.error) { badge.textContent = "خطأ اتصال"; badge.className = "badge offline"; return; }
+      badge.textContent = data.online ? "متصل مباشر" : "MT5 غير متصل";
+      badge.className = "badge " + (data.online ? "online" : "offline");
 
       const d = data.telemetry || {};
       currentState = d.state || "PAUSED";
       const btn = document.getElementById("powerBtn");
       const txt = document.getElementById("powerText");
-      if (currentState === "ACTIVE") {
-        btn.className = "power-btn";
-        txt.textContent = "يعمل الآن";
-      } else if (currentState === "LOCKED_DD" || currentState === "STOP_LOSS") {
-        btn.className = "power-btn locked";
-        txt.textContent = "مقفول حماية";
-      } else {
-        btn.className = "power-btn paused";
-        txt.textContent = "متوقف مؤقتاً";
-      }
+      if (currentState === "ACTIVE") { btn.className = "power-btn"; txt.textContent = "يعمل الآن"; }
+      else if (currentState === "LOCKED_DD" || currentState === "STOP_LOSS") { btn.className = "power-btn locked"; txt.textContent = "مقفول حماية"; }
+      else { btn.className = "power-btn paused"; txt.textContent = "متوقف مؤقتاً"; }
 
-      document.getElementById("symbolLine").textContent =
-        "الزوج: " + (d.symbol || "--") + " | الحساب: " + (d.account || "--");
+      document.getElementById("symbolLine").textContent = "الزوج: " + (d.symbol || "--") + " | الحساب: " + (d.account || "--");
       document.getElementById("vBal").textContent = "$" + Number(d.balance || 0).toFixed(2);
       document.getElementById("vEq").textContent  = "$" + Number(d.equity || 0).toFixed(2);
 
@@ -184,13 +279,41 @@
       vDay.className = "val " + (dayPL >= 0 ? "pos" : "neg");
 
       const fl = Number(d.floating_pl || 0);
+      const dd = Number(d.dd_pct || 0);
       const vFloat = document.getElementById("vFloat");
-      vFloat.textContent = "$" + fl.toFixed(2) + " (" + Number(d.dd_pct || 0).toFixed(1) + "%)";
+      vFloat.textContent = "$" + fl.toFixed(2) + " (" + dd.toFixed(1) + "%)";
       vFloat.className = "val " + (fl >= 0 ? "pos" : "neg");
 
-      document.getElementById("vOrd").textContent = (d.orders || 0) + " | " + Number(d.lots || 0).toFixed(2);
-      document.getElementById("vNews").textContent =
-        Number(d.grid_step || 0).toFixed(2) + " | " + (d.news_blocked ? "خبر قوي" : "آمن");
+      const ord = d.orders || 0;
+      const lots = Number(d.lots || 0).toFixed(2);
+      document.getElementById("vOrd").textContent = ord + " | " + lots;
+
+      // تبويب الإشارات
+      document.getElementById("sigState").textContent = currentState;
+      document.getElementById("sigDetail").textContent = "مسافة الشبكة: " + Number(d.grid_step || 0).toFixed(2) + " | السبريد: " + (d.spread || 0);
+      const bCnt = d.buy_orders || 0, sCnt = d.sell_orders || 0;
+      document.getElementById("dirSummary").textContent = "صفقات شراء: " + bCnt + " | صفقات بيع: " + sCnt;
+      document.getElementById("pillBuy").classList.toggle("on", bCnt > 0);
+      document.getElementById("pillSell").classList.toggle("on", sCnt > 0);
+      document.getElementById("pillWait").classList.toggle("on", bCnt === 0 && sCnt === 0);
+
+      // تبويب الصفقات
+      document.getElementById("tCount").textContent = ord;
+      document.getElementById("tLots").textContent = lots;
+      document.getElementById("tFloat").textContent = "$" + fl.toFixed(2);
+      document.getElementById("tFloat").className = "val " + (fl >= 0 ? "pos" : "neg");
+      document.getElementById("tDD").textContent = dd.toFixed(1) + "%";
+
+      // تبويب الأخبار
+      const nStatus = document.getElementById("nStatus");
+      if (d.news_blocked) {
+        nStatus.textContent = "⚠️ محظور مؤقتاً — خبر قوي";
+        nStatus.className = "val neg";
+        document.getElementById("nName").textContent = "الخبر الحالي: " + (d.news_name || "خبر اقتصادي عالي التأثير على USD");
+      } else {
+        nStatus.textContent = "✅ آمن — لا توجد أخبار قوية حالياً";
+        nStatus.className = "val pos";
+      }
     } catch (e) {
       const badge = document.getElementById("connBadge");
       badge.textContent = "لا يوجد اتصال بالسيرفر";
@@ -201,23 +324,13 @@
   async function sendCmd(cmd) {
     try {
       const res = await apiRequest("POST", "/api/command", { command: cmd });
-      if (res && res.ok) showToast("تم إرسال الأمر (" + cmd + ") إلى MT5 بنجاح");
-      else showToast("فشل إرسال الأمر — تحقق من API Key");
+      showToast((res && res.ok) ? ("تم إرسال الأمر (" + cmd + ") إلى MT5") : "فشل الإرسال — تحقق من API Key");
       setTimeout(fetchStatus, 1500);
-    } catch (e) {
-      showToast("تعذر الوصول للسيرفر");
-    }
+    } catch (e) { showToast("تعذر الوصول للسيرفر"); }
   }
 
-  function togglePower() {
-    sendCmd(currentState === "ACTIVE" ? "pause" : "resume");
-  }
-
-  function confirmCloseAll() {
-    if (confirm("هل أنت متأكد من إغلاق جميع صفقات البوت وإيقاف التداول؟")) {
-      sendCmd("closeall");
-    }
-  }
+  function togglePower() { sendCmd(currentState === "ACTIVE" ? "pause" : "resume"); }
+  function confirmCloseAll() { if (confirm("هل أنت متأكد من إغلاق جميع صفقات البوت وإيقاف التداول؟")) sendCmd("closeall"); }
 
   fetchStatus();
   setInterval(fetchStatus, 3000);
