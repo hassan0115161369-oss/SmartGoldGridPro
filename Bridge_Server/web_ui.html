@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SmartGoldGridPro — لوحة التحكم</title>
+<style>
+  :root {
+    --bg: #0b1018;
+    --card: #141c28;
+    --border: #223044;
+    --text: #eef3f9;
+    --muted: #8ea0b8;
+    --green: #22c55e;
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --blue: #38bdf8;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .brand { font-size: 18px; font-weight: 800; color: var(--green); }
+  .badge { font-size: 12px; padding: 5px 10px; border-radius: 999px; background: #1e293b; color: var(--muted); border: 1px solid var(--border); }
+  .badge.online { color: var(--green); border-color: rgba(34,197,94,.4); background: rgba(34,197,94,.1); }
+  .badge.offline { color: var(--red); border-color: rgba(239,68,68,.4); background: rgba(239,68,68,.1); }
+
+  .power-wrap { text-align: center; margin: 18px 0 22px; }
+  .power-btn {
+    width: 138px; height: 138px; border-radius: 50%; border: 4px solid var(--green);
+    background: radial-gradient(circle at 50% 35%, #193829, #0e1a15);
+    color: #fff; font-size: 16px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 0 28px rgba(34,197,94,.28); transition: .2s;
+  }
+  .power-btn.paused {
+    border-color: var(--amber);
+    background: radial-gradient(circle at 50% 35%, #3a2b10, #1b150c);
+    box-shadow: 0 0 24px rgba(245,158,11,.25);
+  }
+  .power-btn.locked {
+    border-color: var(--red);
+    background: radial-gradient(circle at 50% 35%, #3f1515, #1c0d0d);
+    box-shadow: 0 0 24px rgba(239,68,68,.28);
+  }
+  .power-sub { margin-top: 8px; font-size: 12px; color: var(--muted); }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+  .label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .val { font-size: 17px; font-weight: 800; direction: ltr; text-align: right; }
+  .pos { color: var(--green); }
+  .neg { color: var(--red); }
+
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .btn { padding: 13px; border: none; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; color: #fff; }
+  .btn-resume { background: #16a34a; }
+  .btn-pause { background: #d97706; }
+  .btn-danger { grid-column: span 2; background: #dc2626; }
+
+  .settings { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-top: 10px; }
+  .settings h3 { margin: 0 0 10px; font-size: 14px; color: var(--blue); }
+  input {
+    width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 10px;
+    border: 1px solid var(--border); background: #0d1420; color: #fff; font-size: 13px; direction: ltr;
+  }
+  .btn-save { width: 100%; background: #2563eb; }
+  .toast { margin-top: 10px; font-size: 12px; text-align: center; color: var(--blue); min-height: 18px; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">SmartGoldGridPro</div>
+    <div id="connBadge" class="badge offline">غير متصل</div>
+  </div>
+
+  <div class="power-wrap">
+    <button id="powerBtn" class="power-btn paused" onclick="togglePower()">
+      <div id="powerText">جارٍ الاتصال</div>
+    </button>
+    <div id="symbolLine" class="power-sub">الزوج: -- | الحساب: --</div>
+  </div>
+
+  <div class="grid">
+    <div class="card"><div class="label">الرصيد (Balance)</div><div id="vBal" class="val">$0.00</div></div>
+    <div class="card"><div class="label">الإيكويتي (Equity)</div><div id="vEq" class="val">$0.00</div></div>
+    <div class="card"><div class="label">ربح اليوم</div><div id="vDay" class="val">$0.00</div></div>
+    <div class="card"><div class="label">العائم / التراجع</div><div id="vFloat" class="val">$0.00 (0%)</div></div>
+    <div class="card"><div class="label">الصفقات / اللوت</div><div id="vOrd" class="val">0 | 0.00</div></div>
+    <div class="card"><div class="label">الشبكة / الأخبار</div><div id="vNews" class="val">--</div></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-resume" onclick="sendCmd('resume')">▶ استئناف</button>
+    <button class="btn btn-pause" onclick="sendCmd('pause')">⏸ إيقاف مؤقت</button>
+    <button class="btn btn-danger" onclick="confirmCloseAll()">🛑 إغلاق جميع الصفقات فوراً</button>
+  </div>
+
+  <div class="settings">
+    <h3>إعدادات الاتصال بجسر MT5 (VPS / PC)</h3>
+    <input id="inUrl" placeholder="http://YOUR_VPS_IP:8080">
+    <input id="inKey" type="password" placeholder="API Secret Key">
+    <button class="btn btn-save" onclick="saveSettings()">حفظ والاتصال الآن</button>
+    <div id="toast" class="toast"></div>
+  </div>
+
+<script>
+  let currentState = "PAUSED";
+  const defaultUrl = (location.protocol.startsWith("http")) ? location.origin : "http://192.168.1.10:8080";
+  document.getElementById("inUrl").value = localStorage.getItem("sggp_url") || defaultUrl;
+  document.getElementById("inKey").value = localStorage.getItem("sggp_key") || "CHANGE_ME_SECRET_123";
+
+  function showToast(msg) {
+    document.getElementById("toast").textContent = msg;
+    setTimeout(() => { document.getElementById("toast").textContent = ""; }, 4000);
+  }
+
+  function saveSettings() {
+    localStorage.setItem("sggp_url", document.getElementById("inUrl").value.trim().replace(/\/+$/, ""));
+    localStorage.setItem("sggp_key", document.getElementById("inKey").value.trim());
+    showToast("تم حفظ الإعدادات — جارٍ التحديث...");
+    fetchStatus();
+  }
+
+  async function apiRequest(method, path, bodyObj) {
+    const base = (localStorage.getItem("sggp_url") || defaultUrl).replace(/\/+$/, "");
+    const key  = localStorage.getItem("sggp_key") || "CHANGE_ME_SECRET_123";
+    const url  = base + path;
+
+    if (window.NativeNet) {
+      const raw = (method === "GET")
+        ? window.NativeNet.httpGet(url, key)
+        : window.NativeNet.httpPost(url, key, JSON.stringify(bodyObj || {}));
+      return JSON.parse(raw);
+    }
+
+    const opts = { method, headers: { "X-API-Key": key } };
+    if (bodyObj) {
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(bodyObj);
+    }
+    const res = await fetch(url, opts);
+    return await res.json();
+  }
+
+  async function fetchStatus() {
+    try {
+      const data = await apiRequest("GET", "/api/status");
+      const badge = document.getElementById("connBadge");
+      if (!data || data.error) {
+        badge.textContent = "خطأ مصادقة / اتصال";
+        badge.className = "badge offline";
+        return;
+      }
+      if (!data.online) {
+        badge.textContent = "MT5 غير متصل";
+        badge.className = "badge offline";
+      } else {
+        badge.textContent = "متصل مباشر";
+        badge.className = "badge online";
+      }
+
+      const d = data.telemetry || {};
+      currentState = d.state || "PAUSED";
+      const btn = document.getElementById("powerBtn");
+      const txt = document.getElementById("powerText");
+      if (currentState === "ACTIVE") {
+        btn.className = "power-btn";
+        txt.textContent = "يعمل الآن";
+      } else if (currentState === "LOCKED_DD" || currentState === "STOP_LOSS") {
+        btn.className = "power-btn locked";
+        txt.textContent = "مقفول حماية";
+      } else {
+        btn.className = "power-btn paused";
+        txt.textContent = "متوقف مؤقتاً";
+      }
+
+      document.getElementById("symbolLine").textContent =
+        "الزوج: " + (d.symbol || "--") + " | الحساب: " + (d.account || "--");
+      document.getElementById("vBal").textContent = "$" + Number(d.balance || 0).toFixed(2);
+      document.getElementById("vEq").textContent  = "$" + Number(d.equity || 0).toFixed(2);
+
+      const dayPL = Number(d.today_pl || 0);
+      const vDay = document.getElementById("vDay");
+      vDay.textContent = (dayPL >= 0 ? "+" : "") + "$" + dayPL.toFixed(2);
+      vDay.className = "val " + (dayPL >= 0 ? "pos" : "neg");
+
+      const fl = Number(d.floating_pl || 0);
+      const vFloat = document.getElementById("vFloat");
+      vFloat.textContent = "$" + fl.toFixed(2) + " (" + Number(d.dd_pct || 0).toFixed(1) + "%)";
+      vFloat.className = "val " + (fl >= 0 ? "pos" : "neg");
+
+      document.getElementById("vOrd").textContent = (d.orders || 0) + " | " + Number(d.lots || 0).toFixed(2);
+      document.getElementById("vNews").textContent =
+        Number(d.grid_step || 0).toFixed(2) + " | " + (d.news_blocked ? "خبر قوي" : "آمن");
+    } catch (e) {
+      const badge = document.getElementById("connBadge");
+      badge.textContent = "لا يوجد اتصال بالسيرفر";
+      badge.className = "badge offline";
+    }
+  }
+
+  async function sendCmd(cmd) {
+    try {
+      const res = await apiRequest("POST", "/api/command", { command: cmd });
+      if (res && res.ok) showToast("تم إرسال الأمر (" + cmd + ") إلى MT5 بنجاح");
+      else showToast("فشل إرسال الأمر — تحقق من API Key");
+      setTimeout(fetchStatus, 1500);
+    } catch (e) {
+      showToast("تعذر الوصول للسيرفر");
+    }
+  }
+
+  function togglePower() {
+    sendCmd(currentState === "ACTIVE" ? "pause" : "resume");
+  }
+
+  function confirmCloseAll() {
+    if (confirm("هل أنت متأكد من إغلاق جميع صفقات البوت وإيقاف التداول؟")) {
+      sendCmd("closeall");
+    }
+  }
+
+  fetchStatus();
+  setInterval(fetchStatus, 3000);
+</script>
+</body>
+</html>
